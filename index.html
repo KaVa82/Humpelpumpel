@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humpelstelzchens Alptraum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f1419;
+            --ink-soft: #1c2127;
+            --gold: #f4c430;
+            --gold-dim: #d4a520;
+            --gold-bright: #ffd700;
+            --parchment: #fef9e7;
+            --parchment-dark: #f5e6c3;
+            --cream: #fffef7;
+            --shadow: rgba(15, 20, 25, 0.3);
+            --shadow-heavy: rgba(15, 20, 25, 0.6);
+            --glow: rgba(244, 196, 48, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Source Serif 4', serif;
+            background: linear-gradient(165deg, var(--ink) 0%, var(--ink-soft) 100%);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(100vw, -100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.08;
+            z-index: 0;
+            filter: grayscale(100%) contrast(1.2);
+            transition: opacity 1.5s ease;
+        }
+
+        /* Header with glassmorphism */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 20, 25, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(244, 196, 48, 0.2);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-dim) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: shimmer 3s infinite linear;
+            background-size: 200% 200%;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-style: italic;
+            color: var(--gold-dim);
+            opacity: 0.9;
+            letter-spacing: 0.03em;
+        }
+
+        /* Navigation with smooth transitions */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: rgba(28, 33, 39, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(244, 196, 48, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1.5px solid var(--gold-dim);
+            color: var(--gold);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--gold);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+            z-index: -1;
+        }
+
+        .nav-btn:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .nav-btn:hover {
+            color: var(--ink);
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .nav-btn.active {
+            background: var(--gold);
+            color: var(--ink);
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: rgba(244, 196, 48, 0.2);
+        }
+
+        /* Main container */
+        main {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card design with depth */
+        .card {
+            background: linear-gradient(135deg, rgba(254, 249, 231, 0.98) 0%, rgba(245, 230, 195, 0.95) 100%);
+            border: 2px solid var(--gold-dim);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 
+                0 10px 40px var(--shadow),
+                0 0 0 1px rgba(244, 196, 48, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                var(--gold-bright) 50%, 
+                transparent 100%);
+            opacity: 0.5;
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .card h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 1rem auto 0;
+        }
+
+        /* Story envelope with 3D effect */
+        .story-envelope {
+            background: linear-gradient(145deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+            border: 3px solid var(--gold);
+            border-radius: 8px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .story-envelope::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+            border-radius: 8px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .story-envelope:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px var(--shadow-heavy);
+        }
+
+        .story-envelope:hover::before {
+            opacity: 1;
+        }
+
+        .story-envelope.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(70%);
+        }
+
+        .story-envelope.disabled:hover {
+            transform: none;
+        }
+
+        .envelope-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 8px var(--shadow));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .envelope-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .envelope-message {
+            font-size: 1.1rem;
+            color: var(--ink-soft);
+            font-style: italic;
+        }
+
+        /* Quote styling */
+        .daily-quote {
+            font-size: 1.3rem;
+            font-style: italic;
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--ink);
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+
+        /* Scroll animation for story */
+        .scroll-container {
+            perspective: 2000px;
+            margin: 2rem 0;
+        }
+
+        .scroll {
+            background: linear-gradient(to bottom, var(--parchment) 0%, var(--cream) 50%, var(--parchment) 100%);
+            border-top: 8px solid var(--gold-dark);
+            border-bottom: 8px solid var(--gold-dark);
+            border-radius: 4px;
+            box-shadow: 
+                0 15px 50px var(--shadow-heavy),
+                inset 0 2px 4px rgba(0,0,0,0.1);
+            max-height: 0;
+            overflow: hidden;
+            animation: unrollScroll 2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: top center;
+        }
+
+        @keyframes unrollScroll {
+            0% {
+                max-height: 0;
+                transform: rotateX(-90deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                max-height: 5000px;
+                transform: rotateX(0deg);
+                opacity: 1;
+            }
+        }
+
+        .scroll-content {
+            padding: 3rem 2.5rem;
+            color: var(--ink);
+        }
+
+        .story-theme {
+            text-align: center;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--gold-dim);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .story-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 1rem 0 2rem;
+            color: var(--ink);
+        }
+
+        .story-text {
+            font-size: 1.25rem;
+            line-height: 2;
+            text-align: justify;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            hyphens: auto;
+        }
+
+        .story-text.visible {
+            opacity: 1;
+        }
+
+        .story-controls {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+
+        .btn-next {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            padding: 1rem 3rem;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+            border: 2px solid var(--gold-bright);
+            color: var(--ink);
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px var(--glow);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--glow);
+        }
+
+        .btn-next:active {
+            transform: translateY(0);
+        }
+
+        /* Task area */
+        .task-panel {
+            margin-top: 2rem;
+        }
+
+        .task-panel h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--ink);
+            margin-bottom: 1rem;
+        }
+
+        .task-description {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-bottom: 2rem;
+            color: var(--ink-soft);
+            line-height: 1.8;
+        }
+
+        /* Drawing area */
+        .drawing-canvas {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border: 3px solid var(--gold);
+            border-radius: 8px;
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: 0 6px 20px var(--shadow);
+            margin-bottom: 1rem;
+        }
+
+        .color-palette {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .color-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .color-dot:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .color-dot.active {
+            border-color: var(--gold);
+            border-width: 4px;
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        .btn-clear, .btn-save {
+            font-family: 'Playfair Display', serif;
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            letter-spacing: 0.03em;
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .btn-clear:hover {
+            background: rgba(244, 196, 48, 0.1);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+            color: var(--ink);
+            width: 100%;
+            margin-top: 1rem;
+            box-shadow: 0 6px 20px var(--glow);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--glow);
+        }
+
+        /* Diary section */
+        .diary-input {
+            width: 100%;
+            min-height: 200px;
+            padding: 1.5rem;
+            font-family: 'Source Serif 4', serif;
+            font-size: 1.1rem;
+            background: white;
+            border: 2px solid var(--gold-dim);
+            border-radius: 8px;
+            color: var(--ink);
+            margin: 1rem 0;
+            resize: vertical;
+            line-height: 1.8;
+        }
+
+        .diary-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        .diary-entry {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 1.5rem;
+            border-left: 4px solid var(--gold);
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .diary-date {
+            font-weight: 600;
+            color: var(--gold-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .diary-text {
+            color: var(--ink);
+            line-height: 1.8;
+        }
+
+        /* Progress stars */
+        .stars-display {
+            font-size: 3rem;
+            text-align: center;
+            color: var(--gold);
+            filter: drop-shadow(0 4px 12px var(--glow));
+            letter-spacing: 0.5rem;
+        }
+
+        /* Admin Section */
+        .admin-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-left: 4px solid var(--gold);
+            border-radius: 4px;
+        }
+
+        .admin-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--ink);
+            margin-bottom: 1rem;
+        }
+
+        .admin-section h4 {
+            color: var(--gold-dark);
+            margin: 1rem 0 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .admin-input, .admin-select, .admin-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--gold-dim);
+            border-radius: 4px;
+            font-family: 'Source Serif 4', serif;
+            font-size: 1rem;
+            color: var(--ink);
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .admin-input:focus, .admin-select:focus, .admin-textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        .admin-textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.6;
+        }
+
+        .quiz-fields {
+            background: rgba(244, 196, 48, 0.1);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid var(--gold-dim);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            color: var(--ink-soft);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .story-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .story-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--parchment-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .story-item:last-child {
+            border-bottom: none;
+        }
+
+        .story-item:hover {
+            background: var(--parchment);
+        }
+
+        .story-info {
+            flex: 1;
+        }
+
+        .story-meta {
+            font-size: 0.85rem;
+            color: var(--gold-dark);
+            font-weight: 600;
+        }
+
+        .story-title {
+            color: var(--ink);
+            margin-top: 0.25rem;
+        }
+
+        .btn-delete {
+            padding: 0.5rem 1rem;
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            background: #e74c3c;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            margin-top: 2rem;
+        }
+
+        .quiz-question {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--ink);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .quiz-answers {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-answer {
+            padding: 1.5rem;
+            background: white;
+            border: 2px solid var(--gold-dim);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .quiz-answer:hover {
+            border-color: var(--gold);
+            background: var(--parchment);
+            transform: translateX(5px);
+        }
+
+        .quiz-answer.selected {
+            background: var(--gold);
+            color: var(--ink);
+            border-color: var(--gold-bright);
+            box-shadow: 0 4px 15px var(--glow);
+        }
+
+        .quiz-answer.correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .quiz-answer.wrong {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .quiz-result {
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .quiz-result.correct-result {
+            background: #d5f4e6;
+            color: #27ae60;
+            border: 2px solid #2ecc71;
+        }
+
+        .quiz-result.wrong-result {
+            background: #fadbd8;
+            color: #c0392b;
+            border: 2px solid #e74c3c;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 1.5rem 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .story-envelope {
+                padding: 2rem 1.5rem;
+            }
+
+            .envelope-icon {
+                font-size: 3rem;
+            }
+
+            .scroll-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .story-text {
+                font-size: 1.1rem;
+                line-height: 1.8;
+            }
+
+            .drawing-canvas {
+                height: 300px;
+            }
+        }
+
+        /* Loading animation */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        body {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="particles" id="particles"></div>
+    <img src="" alt="" class="bg-image" id="bgImage">
+
+    <header>
+        <div class="header-content">
+            <h1>Franziskas Geschichtenwelt</h1>
+            <p class="subtitle">Ein Abenteuer auf einem Bein</p>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-section="home">Start</button>
+            <button class="nav-btn" id="btnStory" data-section="story" disabled>Geschichte</button>
+            <button class="nav-btn" data-section="diary">Tagebuch</button>
+            <button class="nav-btn" data-section="progress">Fortschritt</button>
+            <button class="nav-btn" id="btnAdmin" data-section="admin" style="display: none;">🔐 Admin</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="card">
+                <h2>Willkommen, Tapfere</h2>
+                <div class="daily-quote" id="dailyQuote">Mut beginnt mit dem ersten Hüpfer.</div>
+                
+                <div class="story-envelope" id="envelope">
+                    <div class="envelope-icon">✨</div>
+                    <h3 class="envelope-title">Deine Schriftrolle</h3>
+                    <p class="envelope-message" id="envelopeMsg">Lade Abenteuer...</p>
+                </div>
+
+                <div id="countdown" class="daily-quote hidden"></div>
+            </div>
+        </section>
+
+        <!-- Story Section -->
+        <section id="story" class="section">
+            <div class="scroll-container">
+                <div class="scroll" id="scrollUI">
+                    <div class="scroll-content">
+                        <div class="story-theme" id="storyTheme"></div>
+                        <h2 class="story-title" id="storyTitle"></h2>
+                        <div class="story-text" id="storyText"></div>
+                        <div class="story-controls">
+                            <button class="btn-next" id="btnNext">Weiter →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="taskArea" class="card task-panel hidden">
+                <h3>Deine Aufgabe</h3>
+                <p class="task-description" id="taskDesc"></p>
+                
+                <!-- Drawing Mode -->
+                <div id="drawingMode" class="hidden">
+                    <canvas id="canvas" class="drawing-canvas"></canvas>
+                    <div class="color-palette">
+                        <div class="color-dot active" style="background: #2c241b" data-color="#2c241b"></div>
+                        <div class="color-dot" style="background: #8b0000" data-color="#8b0000"></div>
+                        <div class="color-dot" style="background: #d4af37" data-color="#d4af37"></div>
+                        <div class="color-dot" style="background: #2e7d32" data-color="#2e7d32"></div>
+                        <div class="color-dot" style="background: #1565c0" data-color="#1565c0"></div>
+                        <button class="btn-clear">Neu starten</button>
+                    </div>
+                    <button class="btn-save">Bild speichern & senden</button>
+                </div>
+
+                <!-- Writing Mode -->
+                <div id="writingMode" class="hidden">
+                    <textarea id="writingText" class="diary-input" rows="10" placeholder="Schreibe deine Gedanken hier..."></textarea>
+                    <button class="btn-save" onclick="tasks.saveWriting()">Text speichern</button>
+                </div>
+
+                <!-- Quiz Mode -->
+                <div id="quizMode" class="hidden">
+                    <div class="quiz-container">
+                        <h4 id="quizQuestion" class="quiz-question"></h4>
+                        <div id="quizAnswers" class="quiz-answers"></div>
+                        <div id="quizResult" class="quiz-result hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diary Section -->
+        <section id="diary" class="section">
+            <div class="card">
+                <h2>Tagebuch</h2>
+                <textarea id="diaryInput" class="diary-input" placeholder="Schreibe deine Gedanken..."></textarea>
+                <button class="btn-save">Eintrag speichern</button>
+                <div id="diaryList" style="margin-top: 2rem;"></div>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progress" class="section">
+            <div class="card">
+                <h2>Dein Weg</h2>
+                <div class="stars-display" id="starsDisplay">⭐⭐⭐</div>
+                <p class="daily-quote">Jeder Tag bringt neue Stärke</p>
+            </div>
+        </section>
+
+        <!-- Admin Section (Hidden by default) -->
+        <section id="admin" class="section">
+            <div class="card">
+                <h2>🔐 Admin-Bereich</h2>
+                
+                <!-- Progress Overview -->
+                <div class="admin-section">
+                    <h3>📊 Fortschritt</h3>
+                    <div id="adminProgress" class="progress-stats"></div>
+                </div>
+
+                <!-- Story Creator -->
+                <div class="admin-section">
+                    <h3>➕ Neue Geschichte erstellen</h3>
+                    
+                    <div class="form-group">
+                        <label>Woche:</label>
+                        <input type="number" id="adminWeek" min="1" max="10" value="1" class="admin-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tag:</label>
+                        <input type="number" id="adminDay" min="1" max="7" value="1" class="admin-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Thema:</label>
+                        <input type="text" id="adminTheme" placeholder="z.B. Mut finden" class="admin-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Titel:</label>
+                        <input type="text" id="adminTitle" placeholder="Titel der Geschichte" class="admin-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Geschichte (nutze (1), (2), etc. für Absätze):</label>
+                        <textarea id="adminStoryText" rows="12" placeholder="Füge hier die Geschichte ein..." class="admin-textarea"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aufgaben-Typ:</label>
+                        <select id="adminTaskType" class="admin-select">
+                            <option value="drawing">🎨 Malen</option>
+                            <option value="writing">✍️ Schreiben</option>
+                            <option value="quiz">🧩 Rätsel (Multiple Choice)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aufgaben-Beschreibung:</label>
+                        <textarea id="adminTaskDesc" rows="3" placeholder="Beschreibung der Aufgabe" class="admin-textarea"></textarea>
+                    </div>
+
+                    <!-- Quiz-spezifische Felder -->
+                    <div id="quizFields" class="quiz-fields hidden">
+                        <h4>Rätsel-Optionen</h4>
+                        <div class="form-group">
+                            <label>Frage:</label>
+                            <input type="text" id="quizQuestion" placeholder="Was ist die Frage?" class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Antwort 1:</label>
+                            <input type="text" id="quizAnswer1" placeholder="Erste Antwortmöglichkeit" class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Antwort 2:</label>
+                            <input type="text" id="quizAnswer2" placeholder="Zweite Antwortmöglichkeit" class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Antwort 3:</label>
+                            <input type="text" id="quizAnswer3" placeholder="Dritte Antwortmöglichkeit" class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Antwort 4:</label>
+                            <input type="text" id="quizAnswer4" placeholder="Vierte Antwortmöglichkeit" class="admin-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Richtige Antwort (1-4):</label>
+                            <input type="number" id="quizCorrect" min="1" max="4" value="1" class="admin-input">
+                        </div>
+                    </div>
+
+                    <button class="btn-save" onclick="adminPanel.createStory()">Geschichte erstellen & speichern</button>
+                </div>
+
+                <!-- Existing Stories -->
+                <div class="admin-section">
+                    <h3>📚 Vorhandene Geschichten</h3>
+                    <div id="adminStoryList" class="story-list"></div>
+                </div>
+
+                <button class="btn-clear" onclick="app.navigate('home')" style="width: 100%; margin-top: 2rem;">Zurück zur Startseite</button>
+            </div>
+        </section>
+    </main>
+
+    <audio id="unrollSound" preload="auto">
+        <!-- Sound wird von GitHub geladen: https://github.com/KaVa82/Humpelstelzer/tree/main/Sounds -->
+    </audio>
+
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // App state management
+        const app = {
+            data: {
+                stories: [],
+                diary: [],
+                currentStory: null
+            },
+
+            init() {
+                this.loadState();
+                this.setupNavigation();
+                this.loadStories();
+                this.checkTimelock();
+                this.renderDiary();
+                drawer.init();
+                createParticles();
+            },
+
+            loadState() {
+                const saved = localStorage.getItem('franziData');
+                if (saved) {
+                    this.data = JSON.parse(saved);
+                }
+            },
+
+            saveState() {
+                localStorage.setItem('franziData', JSON.stringify(this.data));
+            },
+
+            setupNavigation() {
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        if (!btn.disabled) {
+                            const section = btn.dataset.section;
+                            this.navigate(section);
+                            
+                            // Update active state
+                            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                        }
+                    });
+                });
+            },
+
+            navigate(sectionId) {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+            },
+
+            async loadStories() {
+                try {
+                    // Load from GitHub repository
+                    const baseURL = 'https://raw.githubusercontent.com/KaVa82/Humpelstelzer/main';
+                    
+                    // Check if there are admin-created stories in localStorage
+                    if (this.data.stories.length > 0) {
+                        this.data.currentStory = this.data.stories[0];
+                        console.log('Loaded story from localStorage');
+                    } else {
+                        // Try to load story from GitHub
+                        const res = await fetch(`${baseURL}/stories/Week1/Story1.json`);
+                        if (res.ok) {
+                            const story = await res.json();
+                            this.data.stories.push(story);
+                            this.data.currentStory = story;
+                            console.log('Loaded story from GitHub');
+                        } else {
+                            // No stories available
+                            console.log('Keine Geschichten verfügbar. Erstelle eine im Admin-Bereich!');
+                            this.data.currentStory = null;
+                        }
+                    }
+                    
+                    // Set background from GitHub repository
+                    const bgImage = document.getElementById('bgImage');
+                    const bgNumber = Math.floor(Math.random() * 10) + 1;
+                    bgImage.src = `${baseURL}/hintergrund/${bgNumber}.jpg`;
+                    bgImage.style.opacity = '0.08';
+                    
+                    // Preload unroll sound
+                    const unrollSound = document.getElementById('unrollSound');
+                    unrollSound.src = `${baseURL}/Sounds/unroll.mp3`;
+                } catch (error) {
+                    console.error('Failed to load stories:', error);
+                    document.getElementById('bgImage').style.opacity = '0';
+                }
+            },
+
+            async loadStoryFromGitHub(week, day) {
+                // Hilfsfunktion um Stories vom GitHub zu laden
+                const baseURL = 'https://raw.githubusercontent.com/KaVa82/Humpelstelzer/main';
+                try {
+                    const res = await fetch(`${baseURL}/stories/Week${week}/Story${day}.json`);
+                    if (res.ok) {
+                        const story = await res.json();
+                        story.week = week;
+                        story.day = day;
+                        return story;
+                    }
+                } catch (error) {
+                    console.log(`Story Week${week}/Day${day} nicht auf GitHub gefunden`);
+                }
+                return null;
+            },
+
+            changeBackground(number = null) {
+                // Ändere Hintergrund (1-10) - wenn null, dann zufällig
+                const baseURL = 'https://raw.githubusercontent.com/KaVa82/Humpelstelzer/main';
+                const bgImage = document.getElementById('bgImage');
+                const bgNumber = number || (Math.floor(Math.random() * 10) + 1);
+                bgImage.src = `${baseURL}/hintergrund/${bgNumber}.jpg`;
+            },
+
+            checkTimelock() {
+                const now = new Date();
+                const lastRead = localStorage.getItem('lastReadDate');
+                const envelope = document.getElementById('envelope');
+                const msg = document.getElementById('envelopeMsg');
+
+                if (lastRead === now.toDateString()) {
+                    msg.textContent = "Morgen geht's weiter!";
+                    envelope.classList.add('disabled');
+                    envelope.onclick = null;
+                } else if (now.getHours() < 12) {
+                    msg.textContent = "Öffnet um 12:00 Uhr";
+                    envelope.classList.add('disabled');
+                    envelope.onclick = null;
+                } else {
+                    msg.textContent = "Tippe zum Öffnen";
+                    envelope.classList.remove('disabled');
+                    envelope.onclick = () => this.openStory();
+                }
+            },
+
+            openStory() {
+                if (this.data.currentStory) {
+                    this.navigate('story');
+                    document.getElementById('btnStory').disabled = false;
+                    
+                    // Play sound if available
+                    const sound = document.getElementById('unrollSound');
+                    sound.play().catch(() => {});
+                    
+                    reader.start(this.data.currentStory);
+                }
+            },
+
+            saveDiary() {
+                const input = document.getElementById('diaryInput');
+                const text = input.value.trim();
+                
+                if (text) {
+                    const entry = {
+                        date: new Date().toLocaleDateString('de-DE'),
+                        text: text
+                    };
+                    
+                    this.data.diary.unshift(entry);
+                    this.saveState();
+                    this.renderDiary();
+                    input.value = '';
+                }
+            },
+
+            renderDiary() {
+                const list = document.getElementById('diaryList');
+                list.innerHTML = this.data.diary.map(entry => `
+                    <div class="diary-entry">
+                        <div class="diary-date">${entry.date}</div>
+                        <div class="diary-text">${entry.text}</div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        // Story reader
+        const reader = {
+            parts: [],
+            currentPage: 0,
+
+            start(story) {
+                // Split story into parts
+                this.parts = story.text.split(/\n\n\(\d+\)\s/).filter(p => p.trim().length > 0);
+                
+                document.getElementById('storyTheme').textContent = story.theme;
+                document.getElementById('storyTitle').textContent = story.title;
+                
+                this.showPage();
+            },
+
+            showPage() {
+                const textEl = document.getElementById('storyText');
+                const btnNext = document.getElementById('btnNext');
+                
+                textEl.textContent = this.parts[this.currentPage];
+                textEl.classList.remove('visible');
+                
+                setTimeout(() => textEl.classList.add('visible'), 100);
+                
+                btnNext.textContent = this.currentPage >= this.parts.length - 1 ? 
+                    "Aufgabe ansehen ✨" : "Weiter →";
+            },
+
+            next() {
+                if (this.currentPage < this.parts.length - 1) {
+                    this.currentPage++;
+                    this.showPage();
+                } else {
+                    this.showTask();
+                }
+            },
+
+            showTask() {
+                document.getElementById('scrollUI').style.display = 'none';
+                const taskArea = document.getElementById('taskArea');
+                taskArea.classList.remove('hidden');
+                
+                const currentStory = app.data.currentStory;
+                document.getElementById('taskDesc').textContent = currentStory.task;
+                
+                // Hide all task modes first
+                document.getElementById('drawingMode').classList.add('hidden');
+                document.getElementById('writingMode').classList.add('hidden');
+                document.getElementById('quizMode').classList.add('hidden');
+                
+                // Show appropriate task mode
+                const taskType = currentStory.taskType || 'drawing';
+                
+                if (taskType === 'drawing') {
+                    document.getElementById('drawingMode').classList.remove('hidden');
+                    drawer.resize();
+                } else if (taskType === 'writing') {
+                    document.getElementById('writingMode').classList.remove('hidden');
+                } else if (taskType === 'quiz') {
+                    document.getElementById('quizMode').classList.remove('hidden');
+                    tasks.loadQuiz(currentStory.quiz);
+                }
+                
+                localStorage.setItem('lastReadDate', new Date().toDateString());
+            }
+        };
+
+        // Task Management System
+        const tasks = {
+            saveWriting() {
+                const text = document.getElementById('writingText').value.trim();
+                if (!text) {
+                    alert('Bitte schreibe etwas, bevor du speicherst!');
+                    return;
+                }
+
+                // Save to diary
+                app.data.diary.unshift({
+                    d: new Date().toLocaleDateString(),
+                    t: text,
+                    type: 'task-writing',
+                    storyTitle: app.data.currentStory.title
+                });
+
+                // Mark story as completed
+                const storyIndex = app.data.stories.findIndex(s => 
+                    s.week === app.data.currentStory.week && 
+                    s.day === app.data.currentStory.day
+                );
+                if (storyIndex >= 0) {
+                    app.data.stories[storyIndex].completed = true;
+                }
+
+                app.saveState();
+                
+                alert('✅ Dein Text wurde gespeichert!');
+                document.getElementById('writingText').value = '';
+            },
+
+            loadQuiz(quizData) {
+                if (!quizData) return;
+
+                document.getElementById('quizQuestion').textContent = quizData.question;
+                
+                const answersHTML = quizData.answers.map((answer, index) => `
+                    <div class="quiz-answer" data-index="${index}" onclick="tasks.selectAnswer(${index})">
+                        ${index + 1}. ${answer}
+                    </div>
+                `).join('');
+                
+                document.getElementById('quizAnswers').innerHTML = answersHTML;
+                document.getElementById('quizResult').classList.add('hidden');
+            },
+
+            selectAnswer(index) {
+                const quizData = app.data.currentStory.quiz;
+                const answerElements = document.querySelectorAll('.quiz-answer');
+                
+                // Remove previous selections
+                answerElements.forEach(el => {
+                    el.classList.remove('selected', 'correct', 'wrong');
+                    el.style.pointerEvents = 'none';
+                });
+
+                // Mark selected answer
+                const selected = answerElements[index];
+                const resultDiv = document.getElementById('quizResult');
+                
+                if (index === quizData.correct) {
+                    // Correct answer
+                    selected.classList.add('correct');
+                    resultDiv.textContent = '🎉 Richtig! Gut gemacht!';
+                    resultDiv.classList.remove('wrong-result');
+                    resultDiv.classList.add('correct-result');
+                    
+                    // Mark story as completed
+                    const storyIndex = app.data.stories.findIndex(s => 
+                        s.week === app.data.currentStory.week && 
+                        s.day === app.data.currentStory.day
+                    );
+                    if (storyIndex >= 0) {
+                        app.data.stories[storyIndex].completed = true;
+                    }
+                    app.saveState();
+                } else {
+                    // Wrong answer
+                    selected.classList.add('wrong');
+                    answerElements[quizData.correct].classList.add('correct');
+                    resultDiv.textContent = '❌ Nicht ganz. Die richtige Antwort ist markiert.';
+                    resultDiv.classList.remove('correct-result');
+                    resultDiv.classList.add('wrong-result');
+                }
+                
+                resultDiv.classList.remove('hidden');
+            }
+        };
+
+        // Drawing functionality
+        const drawer = {
+            ctx: null,
+            isDrawing: false,
+            currentColor: '#2c241b',
+
+            init() {
+                const canvas = document.getElementById('canvas');
+                this.ctx = canvas.getContext('2d');
+                
+                // Mouse events
+                canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                canvas.addEventListener('mousemove', (e) => this.draw(e));
+                canvas.addEventListener('mouseup', () => this.stopDrawing());
+                canvas.addEventListener('mouseleave', () => this.stopDrawing());
+                
+                // Touch events
+                canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startDrawing(e.touches[0]);
+                });
+                canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    this.draw(e.touches[0]);
+                });
+                canvas.addEventListener('touchend', () => this.stopDrawing());
+
+                // Color selection
+                document.querySelectorAll('.color-dot').forEach(dot => {
+                    dot.addEventListener('click', () => {
+                        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+                        dot.classList.add('active');
+                        this.currentColor = dot.dataset.color;
+                    });
+                });
+
+                // Buttons
+                document.querySelector('.btn-clear').addEventListener('click', () => this.clear());
+                document.querySelector('#drawingMode .btn-save').addEventListener('click', () => this.save());
+            },
+
+            resize() {
+                const canvas = document.getElementById('canvas');
+                canvas.width = canvas.offsetWidth;
+                canvas.height = 400;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.lineWidth = 4;
+            },
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                this.ctx.beginPath();
+                this.ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            },
+
+            draw(e) {
+                if (!this.isDrawing) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                this.ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                this.ctx.strokeStyle = this.currentColor;
+                this.ctx.stroke();
+            },
+
+            stopDrawing() {
+                this.isDrawing = false;
+            },
+
+            clear() {
+                this.ctx.clearRect(0, 0, canvas.width, canvas.height);
+            },
+
+            save() {
+                const dataURL = canvas.toDataURL('image/png');
+                const newWindow = window.open();
+                newWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Dein Kunstwerk</title>
+                            <style>
+                                body {
+                                    font-family: 'Georgia', serif;
+                                    text-align: center;
+                                    padding: 2rem;
+                                    background: #fef9e7;
+                                }
+                                img {
+                                    max-width: 100%;
+                                    border: 3px solid #d4af37;
+                                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                                }
+                                h3 {
+                                    color: #2c241b;
+                                    margin: 2rem 0;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <img src="${dataURL}">
+                            <h3>Rechtsklick auf das Bild → "Bild speichern unter..." um es zu speichern!</h3>
+                        </body>
+                    </html>
+                `);
+            }
+        };
+
+        // Setup diary save
+        document.querySelector('#diary .btn-save').addEventListener('click', () => app.saveDiary());
+
+        // Admin Panel Management
+        const adminPanel = {
+            init() {
+                // Show/hide quiz fields based on task type
+                document.getElementById('adminTaskType').addEventListener('change', (e) => {
+                    const quizFields = document.getElementById('quizFields');
+                    if (e.target.value === 'quiz') {
+                        quizFields.classList.remove('hidden');
+                    } else {
+                        quizFields.classList.add('hidden');
+                    }
+                });
+
+                this.loadProgress();
+                this.loadStoryList();
+            },
+
+            loadProgress() {
+                const allStories = app.data.stories;
+                const completedStories = allStories.filter(s => s.completed).length;
+                const totalStories = 50; // Ziel
+                
+                const progressHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${completedStories}</div>
+                        <div class="stat-label">Abgeschlossene Geschichten</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${allStories.length}</div>
+                        <div class="stat-label">Gesamt erstellte Geschichten</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${Math.round((completedStories / totalStories) * 100)}%</div>
+                        <div class="stat-label">Fortschritt</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${app.data.diary.length}</div>
+                        <div class="stat-label">Tagebuch-Einträge</div>
+                    </div>
+                `;
+                
+                document.getElementById('adminProgress').innerHTML = progressHTML;
+            },
+
+            loadStoryList() {
+                const stories = app.data.stories;
+                const listHTML = stories.map((story, index) => `
+                    <div class="story-item">
+                        <div class="story-info">
+                            <div class="story-meta">Woche ${story.week || '?'} - Tag ${story.day || '?'}</div>
+                            <div class="story-title">${story.title || 'Unbenannt'}</div>
+                        </div>
+                        <button class="btn-delete" onclick="adminPanel.deleteStory(${index})">Löschen</button>
+                    </div>
+                `).join('');
+                
+                document.getElementById('adminStoryList').innerHTML = listHTML || '<p style="color: var(--ink-soft); text-align: center; padding: 2rem;">Noch keine Geschichten vorhanden</p>';
+            },
+
+            createStory() {
+                const week = parseInt(document.getElementById('adminWeek').value);
+                const day = parseInt(document.getElementById('adminDay').value);
+                const theme = document.getElementById('adminTheme').value.trim();
+                const title = document.getElementById('adminTitle').value.trim();
+                const storyText = document.getElementById('adminStoryText').value.trim();
+                const taskType = document.getElementById('adminTaskType').value;
+                const taskDesc = document.getElementById('adminTaskDesc').value.trim();
+
+                // Validierung
+                if (!theme || !title || !storyText || !taskDesc) {
+                    alert('Bitte fülle alle Felder aus!');
+                    return;
+                }
+
+                // Story-Objekt erstellen
+                const newStory = {
+                    week: week,
+                    day: day,
+                    theme: `Woche ${week} - Tag ${day}: ${theme}`,
+                    title: title,
+                    text: storyText,
+                    taskType: taskType,
+                    task: taskDesc,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                // Quiz-Daten hinzufügen falls Quiz
+                if (taskType === 'quiz') {
+                    const question = document.getElementById('quizQuestion').value.trim();
+                    const answers = [
+                        document.getElementById('quizAnswer1').value.trim(),
+                        document.getElementById('quizAnswer2').value.trim(),
+                        document.getElementById('quizAnswer3').value.trim(),
+                        document.getElementById('quizAnswer4').value.trim()
+                    ];
+                    const correct = parseInt(document.getElementById('quizCorrect').value);
+
+                    if (!question || answers.some(a => !a)) {
+                        alert('Bitte fülle alle Quiz-Felder aus!');
+                        return;
+                    }
+
+                    newStory.quiz = {
+                        question: question,
+                        answers: answers,
+                        correct: correct - 1 // 0-basierter Index
+                    };
+                }
+
+                // Story zur Datenbank hinzufügen
+                app.data.stories.push(newStory);
+                app.saveState();
+
+                // UI aktualisieren
+                this.loadProgress();
+                this.loadStoryList();
+
+                // Formular zurücksetzen
+                this.resetForm();
+
+                alert(`✅ Geschichte "${title}" wurde erfolgreich erstellt!\n\nWoche ${week}, Tag ${day}`);
+            },
+
+            deleteStory(index) {
+                const story = app.data.stories[index];
+                if (confirm(`Möchtest du die Geschichte "${story.title}" wirklich löschen?`)) {
+                    app.data.stories.splice(index, 1);
+                    app.saveState();
+                    this.loadProgress();
+                    this.loadStoryList();
+                }
+            },
+
+            resetForm() {
+                document.getElementById('adminWeek').value = '1';
+                document.getElementById('adminDay').value = '1';
+                document.getElementById('adminTheme').value = '';
+                document.getElementById('adminTitle').value = '';
+                document.getElementById('adminStoryText').value = '';
+                document.getElementById('adminTaskType').value = 'drawing';
+                document.getElementById('adminTaskDesc').value = '';
+                document.getElementById('quizQuestion').value = '';
+                document.getElementById('quizAnswer1').value = '';
+                document.getElementById('quizAnswer2').value = '';
+                document.getElementById('quizAnswer3').value = '';
+                document.getElementById('quizAnswer4').value = '';
+                document.getElementById('quizCorrect').value = '1';
+                document.getElementById('quizFields').classList.add('hidden');
+            }
+        };
+
+        // Setup story navigation
+        document.getElementById('btnNext').addEventListener('click', () => reader.next());
+
+        // Setup diary save - UPDATED to check for admin password
+        const originalSaveDiary = app.saveDiary.bind(app);
+        app.saveDiary = function() {
+            const input = document.getElementById('diaryInput');
+            const text = input.value.trim();
+            
+            // Check for admin password
+            if (text.toLowerCase() === 'admin') {
+                // Show admin button
+                document.getElementById('btnAdmin').style.display = 'block';
+                app.navigate('admin');
+                adminPanel.init();
+                input.value = '';
+                
+                // Update nav button states
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('btnAdmin').classList.add('active');
+                return;
+            }
+            
+            // Normal diary save
+            originalSaveDiary();
+        };
+
+        // Initialize app
+        window.addEventListener('load', () => app.init());
+    </script>
+</body>
+</html>
